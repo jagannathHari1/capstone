@@ -1,0 +1,42 @@
+import ipaddress
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+DeviceType = Literal["router", "switch", "server"]
+DeviceStatus = Literal["online", "offline"]
+
+
+class DeviceCreate(BaseModel):
+    device_id: str = Field(..., examples=["RTR-101"])
+    name: str = Field(..., examples=["Branch Router"])
+    device_type: DeviceType = Field(..., examples=["router"])
+    ip_address: str = Field(..., examples=["192.168.10.1"])
+    status: DeviceStatus = "online"
+
+    @field_validator("ip_address")
+    @classmethod
+    def validate_ipv4(cls, value: str) -> str:
+        try:
+            address = ipaddress.ip_address(value)
+        except ValueError as exc:
+            raise ValueError("ip_address must be a valid IPv4 address") from exc
+        if not isinstance(address, ipaddress.IPv4Address):
+            raise ValueError("ip_address must be a valid IPv4 address")
+        return value
+
+
+class DeviceResponse(DeviceCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+
+class StatusUpdate(BaseModel):
+    status: DeviceStatus = Field(..., examples=["offline"])
+
+
+class AlertResponse(BaseModel):
+    device_id: str
+    message: str
+    timestamp: datetime
