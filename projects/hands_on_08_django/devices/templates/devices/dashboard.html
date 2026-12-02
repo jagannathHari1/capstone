@@ -1,0 +1,51 @@
+{% extends "devices/base.html" %}
+
+{% block title %}Overview · NetPulse{% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">NETWORK OPERATIONS</p>
+      <h1>Device overview</h1>
+      <p class="page-description">A live snapshot of the devices connected across your locations.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'admin:devices_device_add' %}">
+      <span aria-hidden="true">+</span> Add device
+    </a>
+  </section>
+
+  <section class="metric-grid" aria-label="Device totals">
+    <article class="metric-card">
+      <div class="metric-top"><span class="metric-label">Total devices</span><span class="metric-icon icon-blue">▦</span></div>
+      <strong class="metric-value">{{ total_devices }}</strong>
+      <span class="metric-caption">Registered in inventory</span>
+    </article>
+    <article class="metric-card">
+      <div class="metric-top"><span class="metric-label">Online</span><span class="status-dot online-dot"></span></div>
+      <strong class="metric-value">{{ online_devices }}</strong>
+      <span class="metric-caption">Currently operational</span>
+    </article>
+    <article class="metric-card">
+      <div class="metric-top"><span class="metric-label">Offline</span><span class="status-dot offline-dot"></span></div>
+      <strong class="metric-value">{{ offline_devices }}</strong>
+      <span class="metric-caption">Needs attention</span>
+    </article>
+    <article class="metric-card">
+      <div class="metric-top"><span class="metric-label">Locations</span><span class="metric-icon icon-purple">⌖</span></div>
+      <strong class="metric-value">{{ location_count }}</strong>
+      <span class="metric-caption">Distinct service locations</span>
+    </article>
+  </section>
+
+  <section class="content-card overview-card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">INVENTORY</p>
+        <h2>Manage your network</h2>
+      </div>
+      <a class="text-link" href="{% url 'device_list' %}">View all devices <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="overview-copy">Search, filter, and review device details from one place. Device records are managed securely through Django Admin.</p>
+    <a class="button button-secondary" href="{% url 'device_list' %}">Open device inventory</a>
+  </section>
+{% endblock %}

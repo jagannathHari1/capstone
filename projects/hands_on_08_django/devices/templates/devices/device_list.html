@@ -1,0 +1,104 @@
+{% extends "devices/base.html" %}
+
+{% block title %}Device inventory · NetPulse{% endblock %}
+
+{% block content %}
+  <section class="page-heading inventory-heading">
+    <div>
+      <p class="eyebrow">DEVICE MANAGEMENT</p>
+      <h1>Device inventory</h1>
+      <p class="page-description">Search and filter the registered network devices.</p>
+    </div>
+    <a class="button button-primary" href="{% url 'admin:devices_device_add' %}">
+      <span aria-hidden="true">+</span> Add device
+    </a>
+  </section>
+
+  <section class="content-card filter-card" aria-label="Inventory filters">
+    <form method="get" action="{% url 'device_list' %}" class="filter-form">
+      <label class="search-field">
+        <span>Search devices</span>
+        <span class="input-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" name="search" value="{{ search }}" placeholder="Name, ID, IP address, or location">
+        </span>
+      </label>
+      <label>
+        <span>Device type</span>
+        <select name="device_type">
+          <option value="">All types</option>
+          {% for value, label in device_types %}
+            <option value="{{ value }}" {% if selected_device_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        <span>Status</span>
+        <select name="status">
+          <option value="">All statuses</option>
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="filter-actions">
+        <button class="button button-primary" type="submit">Apply filters</button>
+        {% if has_filters %}
+          <a class="button button-quiet" href="{% url 'device_list' %}">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="content-card table-card">
+    <div class="section-heading table-heading">
+      <div>
+        <h2>All devices</h2>
+        <p class="result-count">{{ devices|length }} result{{ devices|length|pluralize }}</p>
+      </div>
+    </div>
+    {% if devices %}
+      <div class="table-scroll">
+        <table class="device-table">
+          <thead>
+            <tr>
+              <th scope="col">Device ID</th>
+              <th scope="col">Device name</th>
+              <th scope="col">Type</th>
+              <th scope="col">IP address</th>
+              <th scope="col">Status</th>
+              <th scope="col">Location</th>
+              <th scope="col">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for device in devices %}
+              <tr>
+                <td class="device-id">{{ device.device_id }}</td>
+                <td class="device-name">{{ device.device_name }}</td>
+                <td>{{ device.device_type }}</td>
+                <td class="ip-address">{{ device.ip_address }}</td>
+                <td>
+                  <span class="status-pill {% if device.status == 'Online' %}status-online{% else %}status-offline{% endif %}">
+                    <span class="status-dot"></span>{{ device.status }}
+                  </span>
+                </td>
+                <td>{{ device.location }}</td>
+                <td>{{ device.created_at|date:"M j, Y" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">⌕</span>
+        <h3>{% if has_filters %}No matching devices{% else %}No devices yet{% endif %}</h3>
+        <p>{% if has_filters %}Try a different search or clear the selected filters.{% else %}Add a device in Django Admin or run the seed command to populate the inventory.{% endif %}</p>
+        {% if has_filters %}
+          <a class="button button-secondary" href="{% url 'device_list' %}">Clear filters</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
